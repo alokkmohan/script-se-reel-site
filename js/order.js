@@ -49,6 +49,8 @@
     return box;
   }
 
+  function draftGet(k, d) { try { return sessionStorage.getItem(k) || d; } catch (x) { return d; } }
+
   function checked(name) {
     var c = document.querySelector('input[name="' + name + '"]:checked');
     return c ? c.value : "";
@@ -198,7 +200,8 @@
     var form = el("form", { class: "card" },
       el("div", { class: "field" }, el("span", { class: "label", text: t("form.style") }), styles),
       field(t("form.script"), script, el("div", null, counter, estLine)),
-      el("div", { class: "field" }, el("span", { class: "label", text: t("form.voice") }), seg("voice", UI.VOICES, "male1")),
+      el("div", { class: "field" }, el("span", { class: "label", text: t("form.voice") }), UI.voicePicker("voice", draftGet("ssr_draft_voice", "shubh"))),
+      el("div", { class: "field" }, el("span", { class: "label", text: t("form.aspect") }), UI.aspectPicker("aspect", draftGet("ssr_draft_aspect", "916"))),
       field(t("form.logo"), logo),
       field(t("form.image"), image),
       sourceField,
@@ -222,7 +225,7 @@
       busy(btn, true, t("form.creating"));
       Promise.all([readImage(logo), readImage(image)]).then(function (files) {
         return API.createOrder({
-          style: style, script: text, voice: checked("voice"),
+          style: style, script: text, voice: checked("voice"), aspect: checked("aspect"),
           logo: files[0], image: files[1],
           source_link: style === "news" ? source.value.trim() : "",
           rights: true
@@ -373,7 +376,7 @@
     var v = head(t("ord.h", { id: o.order_id }));
     v.appendChild(el("p", { class: "meta" },
       el("span", { class: "badge" }, el("span", { class: "dot " + (o.status === "APPROVED" ? "on" : (["EXPIRED", "REJECTED", "REFUNDED"].indexOf(o.status) >= 0 ? "off" : "")) }), UI.statusText(o.status)),
-      el("span", { text: (st ? st.name : o.style) + " · " + UI.voiceName(o.voice) }),
+      el("span", { text: (st ? st.name : o.style) + " · " + UI.voiceName(o.voice) + " · " + UI.aspectName(o.aspect) }),
       el("span", { text: UI.fmtTime(o.created_at) })
     ));
     v.appendChild(progress(o.status));

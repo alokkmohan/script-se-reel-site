@@ -184,6 +184,7 @@
       token: o.token,
       style: o.style,
       voice: o.voice,
+      aspect: o.aspect || "916",
       amount: o.amount,
       status: o.status,
       txn_no: o.txn_no || "",
@@ -305,6 +306,7 @@
           style: data.style,
           script: data.script,
           voice: data.voice,
+          aspect: data.aspect || "916",
           source_link: data.source_link || "",
           // demo mein file ka sirf naam rakhte hain, asli mein Drive file id hogi
           logo_file_id: data.logo ? "demo:" + data.logo.name : "",

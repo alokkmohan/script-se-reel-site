@@ -2,18 +2,20 @@
 (function () {
   "use strict";
   var el = UI.el, $ = UI.$, t = I18N.t;
-  var DRAFT = "ssr_draft_script";
+  var DRAFT = "ssr_draft_script", DRAFT_VOICE = "ssr_draft_voice", DRAFT_ASPECT = "ssr_draft_aspect";
+  function getS(k, d) { try { return sessionStorage.getItem(k) || d; } catch (x) { return d; } }
+  function setS(k, v) { try { sessionStorage.setItem(k, v); } catch (x) { /* ignore */ } }
   var home = { open: true, price: 299 };
 
   /* ---------- ek sample video ---------- */
 
   // Sample video ki file frontend/samples/ mein rakhkar yahan naam likho, jaise "samples/sample.mp4"
-  var SAMPLE_SRC = "";
+  var SAMPLE_SRC = "samples/sample.mp4", SAMPLE_POSTER = "samples/sample.jpg";
 
   function renderSample() {
     var box = UI.clear($("#sample-one"));
     if (SAMPLE_SRC) {
-      box.appendChild(el("video", { src: SAMPLE_SRC, autoplay: true, muted: true, loop: true, playsinline: true, controls: true, preload: "metadata" }));
+      box.appendChild(el("video", { src: SAMPLE_SRC, poster: SAMPLE_POSTER, muted: true, loop: true, playsinline: true, controls: true, preload: "none" }));
     } else {
       box.appendChild(el("div", { class: "ph" }, el("span", { class: "play" }), el("span", { text: t("samples.soon") })));
     }
@@ -54,7 +56,7 @@
     else dialog.setAttribute("open", "");
     box.focus();
   }
-  function closeBox() { if (dialog.open) dialog.close(); }
+  function closeBox() { UI.stopVoice(); if (dialog.open) dialog.close(); }
 
   $("#try-btn").addEventListener("click", openBox);
   $("#sheet-close").addEventListener("click", closeBox);
@@ -67,6 +69,16 @@
     try { sessionStorage.setItem(DRAFT, box.value); } catch (x) { /* ignore */ }
     location.href = "order.html?style=school";
   });
+
+  /* ---------- awaaz aur aspect ---------- */
+
+  $("#voice-pick").appendChild(UI.voicePicker("voice", getS(DRAFT_VOICE, "shubh"), function () {
+    setS(DRAFT_VOICE, document.querySelector('input[name="voice"]:checked').value);
+  }));
+  $("#aspect-pick").appendChild(UI.aspectPicker("aspect", getS(DRAFT_ASPECT, "916"), function () {
+    setS(DRAFT_ASPECT, document.querySelector('input[name="aspect"]:checked').value);
+  }));
+  dialog.addEventListener("close", UI.stopVoice);
 
   /* ---------- shuruaat ---------- */
 

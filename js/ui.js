@@ -19,7 +19,11 @@
     return s;
   });
 
-  var VOICES = ["male1", "male2", "female"].map(function (k) { return { key: k, name: t("voice." + k) }; });
+  // Sarvam bulbul:v3 ki awaazein. Sample: audio/voice-<key>.mp3 (sab ek hi line bolti hain)
+  var VOICES = [["shubh", "male"], ["manan", "male"], ["priya", "female"], ["simran", "female"]].map(function (v) {
+    return { key: v[0], name: t("voice." + v[0]), kind: t("voice." + v[1]), src: "audio/voice-" + v[0] + ".mp3" };
+  });
+  var ASPECTS = ["916", "11", "169"].map(function (k) { return { key: k, name: t("aspect." + k), use: t("aspect." + k + ".use") }; });
 
   function el(tag, attrs) {
     var n = document.createElement(tag);
@@ -48,6 +52,60 @@
     for (var i = 0; i < STYLES.length; i++) if (STYLES[i].key === k) return STYLES[i];
     return null;
   }
+  /* ek hi audio player, taaki ek samay mein ek hi awaaz baje */
+  var player = null, playingBtn = null;
+  function stopVoice() {
+    if (player) { player.pause(); player = null; }
+    if (playingBtn) { playingBtn.classList.remove("playing"); playingBtn = null; }
+  }
+  function playVoice(v, btn) {
+    var same = playingBtn === btn;
+    stopVoice();
+    if (same) return;
+    player = new Audio(v.src);
+    playingBtn = btn;
+    btn.classList.add("playing");
+    player.addEventListener("ended", stopVoice);
+    player.play().catch(stopVoice);
+  }
+
+  function markOn(box, cls) {
+    box.querySelectorAll("." + cls).forEach(function (n) { n.classList.toggle("on", n.querySelector("input").checked); });
+  }
+
+  /* awaaz chunne ka dabba: har awaaz ke saath sunne ka button */
+  function voicePicker(name, selected, onChange) {
+    var box = el("div", { class: "voices", role: "radiogroup" });
+    VOICES.forEach(function (v) {
+      var btn = el("button", { type: "button", class: "play-btn", "aria-label": t("voice.listen", { name: v.name }), title: t("voice.listen", { name: v.name }) });
+      btn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); playVoice(v, btn); });
+      box.appendChild(el("label", { class: "voice" },
+        el("input", { type: "radio", name: name, value: v.key, checked: v.key === selected }),
+        el("span", { class: "vn" }, el("b", { text: v.name }), el("small", { text: v.kind })),
+        btn));
+    });
+    box.addEventListener("change", function () { markOn(box, "voice"); if (onChange) onChange(); });
+    markOn(box, "voice");
+    return box;
+  }
+
+  function aspectPicker(name, selected, onChange) {
+    var box = el("div", { class: "aspects", role: "radiogroup" });
+    ASPECTS.forEach(function (a) {
+      box.appendChild(el("label", { class: "aspect" },
+        el("input", { type: "radio", name: name, value: a.key, checked: a.key === selected }),
+        el("span", { class: "shape r" + a.key }), el("b", { text: a.name }), el("small", { text: a.use })));
+    });
+    box.addEventListener("change", function () { markOn(box, "aspect"); if (onChange) onChange(); });
+    markOn(box, "aspect");
+    return box;
+  }
+
+  function aspectName(k) {
+    for (var i = 0; i < ASPECTS.length; i++) if (ASPECTS[i].key === k) return ASPECTS[i].name;
+    return "9:16";
+  }
+
   function voiceName(k) {
     for (var i = 0; i < VOICES.length; i++) if (VOICES[i].key === k) return VOICES[i].name;
     return k;
@@ -115,7 +173,27 @@
   function chrome() {
     I18N.apply();
     var slot = $("#lang-slot");
-    if (slot) I18N.mountSwitch(slot);
+    if (slot) {
+      // Light / Dark: pehle Light. Pasand localStorage mein yaad rehti hai.
+      var root = document.documentElement;
+      var themeBtn = el("button", { type: "button", class: "theme-btn" });
+      var paint = function () {
+        var dark = root.getAttribute("data-theme") === "dark";
+        clear(themeBtn);
+        themeBtn.appendChild(el("span", { text: dark ? "☀" : "☾", "aria-hidden": "true" }));
+        themeBtn.appendChild(el("span", { class: "tlabel", text: " " + (dark ? t("theme.light") : t("theme.dark")) }));
+        themeBtn.setAttribute("aria-label", dark ? t("theme.light") : t("theme.dark"));
+      };
+      themeBtn.addEventListener("click", function () {
+        var dark = root.getAttribute("data-theme") !== "dark";
+        if (dark) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+        try { localStorage.setItem("ssr_theme", dark ? "dark" : "light"); } catch (e) { /* ignore */ }
+        paint();
+      });
+      paint();
+      slot.appendChild(themeBtn);
+      I18N.mountSwitch(slot);
+    }
     var brand = $(".brand");
     if (window.API && API.DEMO && brand) {
       var wrapB = el("div", { class: "brand-wrap" });
@@ -126,7 +204,7 @@
   }
 
   window.UI = {
-    STYLES: STYLES, VOICES: VOICES,
+    STYLES: STYLES, VOICES: VOICES, ASPECTS: ASPECTS, voicePicker: voicePicker, stopVoice: stopVoice, aspectPicker: aspectPicker, aspectName: aspectName,
     el: el, $: $, clear: clear, styleByKey: styleByKey, voiceName: voiceName, statusText: statusText,
     charCount: charCount, estimate: estimate, fmtClock: fmtClock, estimateNote: estimateNote, rupees: rupees, fmtTime: fmtTime, fmtWait: fmtWait, errText: errText, chrome: chrome
   };

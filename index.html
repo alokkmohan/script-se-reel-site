@@ -6,8 +6,9 @@
   <title>Script se Reel</title>
   <meta name="description" content="" data-i18n-content="home.desc">
   <link rel="stylesheet" href="css/style.css">
+  <script>try{if(localStorage.getItem("ssr_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 </head>
-<body class="dark">
+<body class="home">
 
 <header class="top">
   <div class="wrap">
@@ -24,7 +25,7 @@
       <h1 data-i18n="maker.h"></h1>
       <p class="lead" data-i18n="maker.lead"></p>
       <div class="maker-cta">
-        <button type="button" class="btn light" id="try-btn" data-i18n="maker.try"></button>
+        <button type="button" class="btn big" id="try-btn" data-i18n="maker.try"></button>
         <p class="avail"><span id="avail-dot" class="dot"></span><span id="avail-text" data-i18n="pill.checking"></span></p>
       </div>
     </div>
@@ -84,6 +85,14 @@
       <div><span class="k" data-i18n="est.price"></span><b id="est-price">Rs 299</b></div>
     </div>
     <p class="hint" id="est-note"></p>
+    <div class="field">
+      <span class="label" data-i18n="form.voice"></span>
+      <div id="voice-pick"></div>
+    </div>
+    <div class="field">
+      <span class="label" data-i18n="form.aspect"></span>
+      <div id="aspect-pick"></div>
+    </div>
     <button type="submit" class="btn block" id="go-btn" data-i18n="maker.continue"></button>
   </form>
 </dialog>
