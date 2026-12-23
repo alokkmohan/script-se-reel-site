@@ -5,33 +5,19 @@
   var DRAFT = "ssr_draft_script";
   var home = { open: true, price: 299 };
 
-  /* ---------- chalte hue samples ---------- */
+  /* ---------- ek sample video ---------- */
 
-  function reel(s, i) {
-    var card = el("div", { class: "reel" });
-    if (s.src) {
-      card.appendChild(el("video", { src: s.src, autoplay: true, muted: true, loop: true, playsinline: true, preload: "metadata" }));
+  // Sample video ki file frontend/samples/ mein rakhkar yahan naam likho, jaise "samples/sample.mp4"
+  var SAMPLE_SRC = "";
+
+  function renderSample() {
+    var box = UI.clear($("#sample-one"));
+    if (SAMPLE_SRC) {
+      box.appendChild(el("video", { src: SAMPLE_SRC, autoplay: true, muted: true, loop: true, playsinline: true, controls: true, preload: "metadata" }));
     } else {
-      card.appendChild(el("div", { class: "tile" },
-        el("span", { class: "num", text: "0" + (i + 1) }),
-        el("span", { class: "name", text: s.name }),
-        el("span", { class: "soon", text: t("samples.soon") })
-      ));
+      box.appendChild(el("div", { class: "ph" }, el("span", { class: "play" }), el("span", { text: t("samples.soon") })));
     }
-    if (s.src) card.appendChild(el("span", { class: "reel-label", text: s.name }));
-    return card;
-  }
-
-  function renderStrip() {
-    var track = UI.clear($("#reel-track"));
-    // do baar daalte hain taaki patti bina ruke ghoomti rahe
-    for (var r = 0; r < 2; r++) {
-      UI.STYLES.forEach(function (s, i) {
-        var c = reel(s, i);
-        if (r) c.setAttribute("aria-hidden", "true");
-        track.appendChild(c);
-      });
-    }
+    box.appendChild(el("span", { class: "tag", text: t("samples.one") }));
   }
 
   /* ---------- status ---------- */
@@ -87,7 +73,7 @@
   UI.chrome();
   try { box.value = sessionStorage.getItem(DRAFT) || ""; } catch (x) { /* ignore */ }
   $("#rule-price").textContent = t("rules.pay1", { price: "Rs 299" });
-  renderStrip();
+  renderSample();
   update();
   API.getHome().then(function (h) { renderStatus(h); update(); }, function (err) { $("#avail-text").textContent = UI.errText(err); });
 })();

@@ -67,6 +67,7 @@
       "samples.h": "Five styles, ready to view",
       "samples.sub": "Review each sample and select the style that suits your message.",
       "samples.soon": "Sample available soon",
+      "samples.one": "Sample reel",
       "samples.promise": "The style and quality remain the same; scenes are tailored to your script.",
       "samples.cta": "Choose this style",
 
@@ -345,6 +346,7 @@
       "samples.h": "पाँच स्टाइल, नमूनों के साथ",
       "samples.sub": "प्रत्येक नमूना देखें और अपने संदेश के अनुरूप स्टाइल चुनें।",
       "samples.soon": "नमूना शीघ्र उपलब्ध होगा",
+      "samples.one": "नमूना रील",
       "samples.promise": "स्टाइल और गुणवत्ता यही रहेगी, दृश्य आपकी स्क्रिप्ट के अनुसार तैयार होंगे।",
       "samples.cta": "यह स्टाइल चुनें",
 
